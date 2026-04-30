@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Aula de Potência</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0f2027;
+  color: white;
+}
+
+.topo {
+  background: #000;
+  padding: 10px;
+  text-align: center;
+}
+
+button {
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  margin: 5px;
+  cursor: pointer;
+  background: #00c6ff;
+  color: white;
+}
+
+input {
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+  margin-top: 5px;
+}
+
+.hidden { display: none; }
+
+.box {
+  background: #111;
+  padding: 20px;
+  border-radius: 10px;
+  width: 300px;
+  margin: auto;
+  text-align: center;
+  margin-top: 100px;
+}
+
+#aula, #atividades {
+  padding: 20px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.exemplo, .questao {
+  background: #1a1a1a;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox" class="box">
+  <h2>🔐 Login</h2>
+  <p id="questaoLogin"></p>
+  <input type="number" id="respLogin" placeholder="Resposta">
+  <br>
+  <button onclick="entrar()">Entrar</button>
+  <p id="msgLogin"></p>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="hidden topo">
+  <button onclick="mostrar('aula')">📘 Aula</button>
+  <button onclick="mostrar('atividades')">📝 Atividades</button>
+</div>
+
+<!-- AULA -->
+<div id="aula" class="hidden">
+  <h1>📘 Aula de Potência</h1>
+
+  <p>aⁿ = multiplicar a por ele mesmo n vezes</p>
+  <p>a⁰ = 1</p>
+  <p>a⁻ⁿ = 1 / aⁿ</p>
+
+  <h2>📚 Exemplos:</h2>
+  <div id="listaExp"></div>
+</div>
+
+<!-- ATIVIDADES -->
+<div id="atividades" class="hidden">
+  <h1>📝 Resolva as 100 Atividades</h1>
+  <div id="listaAtv"></div>
+  <button onclick="corrigir()">Corrigir</button>
+  <h2 id="resultado"></h2>
+</div>
+
+<script>
+let base, expoente, resultado;
+let atividades = [];
+
+// LOGIN
+function gerarLogin() {
+  base = Math.floor(Math.random()*5)+2;
+  expoente = Math.floor(Math.random()*3)+1;
+  resultado = Math.pow(base, expoente);
+
+  document.getElementById("questaoLogin").innerText =
+    `${base}^${expoente} = ?`;
+}
+
+function entrar() {
+  let resp = parseFloat(document.getElementById("respLogin").value);
+
+  if (resp === resultado) {
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("menu").classList.remove("hidden");
+
+    gerarExp();
+    gerarAtividades();
+    mostrar('aula');
+  } else {
+    document.getElementById("msgLogin").innerText = "❌ Errado!";
+  }
+}
+
+// MOSTRAR ABAS
+function mostrar(secao) {
+  document.getElementById("aula").classList.add("hidden");
+  document.getElementById("atividades").classList.add("hidden");
+
+  document.getElementById(secao).classList.remove("hidden");
+}
+
+// GERAR EXPLICAÇÕES
+function gerarExp() {
+  let lista = document.getElementById("listaExp");
+
+  for (let i=0; i<120; i++) {
+    let b = Math.floor(Math.random()*5)+2;
+    let tipo = Math.floor(Math.random()*3);
+    let e;
+
+    if (tipo===0) e = Math.floor(Math.random()*3)+1;
+    if (tipo===1) e = 0;
+    if (tipo===2) e = -(Math.floor(Math.random()*2)+1);
+
+    let r = Math.pow(b,e);
+
+    let texto;
+
+    if (e>0) {
+      texto = `${b}^${e} = ${Array(e).fill(b).join(" × ")} = ${r}`;
+    } else if (e===0) {
+      texto = `${b}^0 = 1`;
+    } else {
+      texto = `${b}^${e} = 1/${b}^${Math.abs(e)} = ${r}`;
+    }
+
+    let div = document.createElement("div");
+    div.className = "exemplo";
+    div.innerText = texto;
+    lista.appendChild(div);
+  }
+}
+
+// GERAR 100 ATIVIDADES
+function gerarAtividades() {
+  let lista = document.getElementById("listaAtv");
+
+  for (let i=0; i<100; i++) {
+    let b = Math.floor(Math.random()*5)+2;
+    let tipo = Math.floor(Math.random()*3);
+    let e;
+
+    if (tipo===0) e = Math.floor(Math.random()*3)+1;
+    if (tipo===1) e = 0;
+    if (tipo===2) e = -(Math.floor(Math.random()*2)+1);
+
+    let r = Math.pow(b,e);
+
+    atividades.push(r);
+
+    let div = document.createElement("div");
+    div.className = "questao";
+
+    div.innerHTML = `
+      ${i+1}) ${b}^${e} = 
+      <input type="number" id="q${i}">
+    `;
+
+    lista.appendChild(div);
+  }
+}
+
+// CORRIGIR
+function corrigir() {
+  let acertos = 0;
+
+  for (let i=0; i<100; i++) {
+    let resp = parseFloat(document.getElementById(`q${i}`).value);
+
+    if (Math.abs(resp - atividades[i]) < 0.001) {
+      acertos++;
+    }
+  }
+
+  document.getElementById("resultado").innerText =
+    `✅ Você acertou ${acertos}/100`;
+}
+
+gerarLogin();
+</script>
+
+</body>
+</html>
